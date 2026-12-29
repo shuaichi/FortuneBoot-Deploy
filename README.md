@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🚀 FortuneBoot-Deploy（好记官方部署与迁移中心）v1.9.1
+# 🚀 FortuneBoot-Deploy（好记官方部署与迁移中心）v1.9.2
 
 **零依赖单容器 · 支持 SQLite 开箱即用与 MySQL 生产集群 · 全面适配主流家用 NAS 与云服务器**
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.9.1-16a34a.svg" alt="Release v1.9.1">
+  <img src="https://img.shields.io/badge/Release-v1.9.2-16a34a.svg" alt="Release v1.9.2">
   <img src="https://img.shields.io/badge/Docker-amd64_%7C_arm64-2496ED.svg" alt="Multi-Arch Docker">
   <img src="https://img.shields.io/badge/Runtime-GraalVM_Native-ea580c.svg" alt="GraalVM Native">
   <img src="https://img.shields.io/badge/TLS-Zero--Domain_HTTPS_8443-0d9488.svg" alt="Zero-Domain HTTPS">
@@ -25,7 +25,7 @@
 
 FortuneBoot 官方 Docker 镜像采用 **GraalVM 25 Native Image 原生机器码 + 内置 Web 前端静态资源** 一体化打包，**单容器即可完整运行，无需额外部署 JVM、Redis 或 Nginx**，内存占用极低，原生支持 `linux/amd64`（x86 软路由 / NAS / 云主机）与 `linux/arm64`（树莓派 / ARM NAS / Apple Silicon）。
 
-| 镜像源 | 推荐场景 | 镜像地址（支持 `:latest`、`:1.9.1` 与 `:1.9` 标签） |
+| 镜像源 | 推荐场景 | 镜像地址（支持 `:latest`、`:1.9.2` 与 `:1.9` 标签） |
 | :--- | :--- | :--- |
 | **阿里云镜像仓库（推荐国内用户）** | 国内家庭宽带、NAS、阿里云/腾讯云主机免代理高速拉取 | `registry.cn-hangzhou.aliyuncs.com/chishenjianglin/fortuneboot:latest` |
 | **DockerHub 官方源** | 海外服务器或已配置加速器的环境 | `shuaichi/fortuneboot:latest` |
@@ -125,7 +125,7 @@ services:
 
 > **重要提醒**：
 > 1. MySQL 版本需为 **MySQL 8.0+**（或兼容窗口函数与 JSON 的 MariaDB 10.6+）。
-> 2. **只需创建空数据库，切勿手动导入旧版 SQL**！容器启动后内置的 Flyway 引擎会自动完成 `V1.0.0 ~ V1.9.1` 全部表结构、索引、菜单权限与汇率初始化。
+> 2. **只需创建空数据库，切勿手动导入旧版 SQL**！容器启动后内置的 Flyway 引擎会自动完成 `V1.0.0 ~ V1.9.2` 全部表结构、索引、菜单权限与汇率初始化。
 
 ### 第一步：在 MySQL 中创建空库
 
@@ -217,14 +217,14 @@ services:
 - **SQLite 用户**：定期将宿主机挂载的整个 `./fortuneboot-data` 目录打包备份（例如通过群晖 Hyper Backup、飞牛备份或 `tar -czf`），即可 100% 完整保留账单数据、附件、登录密钥与证书指纹。
 - **MySQL 用户**：使用 `mysqldump` 定期备份 `fortune_boot` 数据库，并同时备份宿主机的 `./fortuneboot-data` 卷（保留票据附件与密钥）。
 
-### 3. 版本平滑升级指南（`v1.9.0 -> v1.9.1` 及 `v1.5.x ~ v1.8.x -> v1.9.1`）
+### 3. 版本平滑升级指南（`v1.9.0 / v1.9.1 -> v1.9.2` 及 `v1.5.x ~ v1.8.x -> v1.9.2`）
 
 1. **先备份**现有数据库或 `/data` 目录。
-2. **从 `v1.9.0` 平滑升级到 `v1.9.1`（零 Checksum 冲突）**：
-   - 已部署 `v1.9.0` 的用户拉取最新 `:latest` 或 `:1.9.1` 镜像并重启容器后，内置 Flyway 引擎将保持 `V1.9.0` 历史脚本 CRC32 校验和 100% 不变，并**自动无损执行 `V1.9.1__upgrade_v1_9_1.sql` 增量脚本**完成头像双模存储表（`sys_user_avatar`）与系统参数初始化，无需任何手动改库操作。
-3. **从更早版本（`v1.5.x ~ v1.8.x`）跨版本升级到 `v1.9.1`**：
+2. **从 `v1.9.0` 或 `v1.9.1` 平滑升级到 `v1.9.2`（零 Checksum 冲突、自动补齐存单菜单授权）**：
+   - 已部署 `v1.9.0` / `v1.9.1` 的用户直接拉取最新 `:latest` 或 `:1.9.2` 镜像并重启容器后，内置 Flyway 引擎严格保持 `V1.9.0` 与 `V1.9.1` 历史脚本 CRC32 校验和 0 字节漂移，并**自动无损执行 `V1.9.2__upgrade_v1_9_2.sql` 增量脚本**，防主键冲突自动补挂「记账管理 -> 存单管理」菜单、全套子按钮权限及存量角色 `sys_role_menu` 授权（彻底解决存量升级点击「前往存单管理」404 问题），无需任何手工改库操作。
+3. **从更早版本（`v1.5.x ~ v1.8.x`）跨版本升级到 `v1.9.2`**：
    - **注意端口变化**：`v1.8.x` 及更早镜像默认监听 `8080` 明文 HTTP；`v1.9.x` 默认开启 `8443` 自签 HTTPS。若前端已接 **Nginx / 1Panel / 宝塔 / Lucky 反代到 `8080`**，请在环境变量中加上 `TLS_ENABLED=false` 和 `SERVER_PORT=8080`；若为 **NAS 局域网 IP 直连**，将端口映射改为 `8443:8443` 后通过 `https://NAS_IP:8443` 访问即可。
-   - **非 Root 权限与连续迁移**：容器启动瞬间自动由 `docker-entrypoint.sh` 将旧版 `root` 创建的 `/data` 文件属主平滑迁移至非特权用户 `10001:10001` 并降权运行，随后由 Flyway 按序自动执行至 `V1.9.1__upgrade_v1_9_1.sql`，全程无需人工干预。
+   - **非 Root 权限与连续迁移**：容器启动瞬间自动由 `docker-entrypoint.sh` 将旧版 `root` 创建的 `/data` 文件属主平滑迁移至非特权用户 `10001:10001` 并降权运行，随后由 Flyway 按序自动执行至 `V1.9.2__upgrade_v1_9_2.sql`，全程无需人工干预。
 
 ---
 
@@ -285,7 +285,7 @@ SET @old_user_id = 1;              -- 9快记账中要迁出的原用户 ID
 ## ❓ 常见部署排障 FAQ
 
 1. **升级后通过原来的 `http://IP:8080` 打不开页面？**
-   - `v1.9.x`（`v1.9.1`）容器默认开启了 `8443` 自签 HTTPS。请改用 `https://IP:8443` 访问；或者在容器环境变量中添加 `TLS_ENABLED=false` 与 `SERVER_PORT=8080` 切回 `8080` 明文 HTTP 模式。
+   - `v1.9.x`（`v1.9.2`）容器默认开启了 `8443` 自签 HTTPS。请改用 `https://IP:8443` 访问；或者在容器环境变量中添加 `TLS_ENABLED=false` 与 `SERVER_PORT=8080` 切回 `8080` 明文 HTTP 模式。
 2. **容器日志提示 `[TLS-PIN-AUDIT] FATAL: Insecure TLS private key permissions` 退出？**
    - 为防止宿主机私钥泄露，好记强制校验 `/data/tls/server.key` 权限必须为 `0600`。若您在宿主机手工执行过 `chmod -R 777` 修改了挂载目录权限，请执行 `chmod 700 ./fortuneboot-data/tls && chmod 600 ./fortuneboot-data/tls/server.key` 后重启容器即可恢复。
 3. **重启容器后为什么不需要重新登录了？**
@@ -297,9 +297,10 @@ SET @old_user_id = 1;              -- 9快记账中要迁出的原用户 ID
 
 | 版本 | 主要变更摘要 |
 | :--- | :--- |
+| **v1.9.2** | 新增双库幂等防冲突 `V1.9.2` Flyway 增量脚本自动补挂「存单管理」菜单与存量角色授权（严守历史脚本 0 字节漂移与 Druid WallFilter 零注释规范），根治后台无用户线程 `CustomMetaObjectHandler` 刷屏日志，全面重塑 Web 端「单据管理」交互体验（全平台统一「报销单 / 债权单 / 债务单」命名、真实金额 4 张核心大白话 KPI 卡 + 进度条、页内一键确认核对闭环、「款项性质」语义标签与双向快捷记账）。 |
 | **v1.9.1** | 独立拆分 `V1.9.1` Flyway 增量迁移脚本（保障 `v1.9.0` 存量库平滑无损升级），新增用户头像「数据库 BLOB / 安全磁盘」双模动态存储与超管一键迁移、Web 端已登录态「连接手机 App」证书指纹一键复制与扫码配对弹窗、存单异日固定付息「次月起付」与 `30/360` 尾差封顶找平、首页资产饼图死锁修复及四套收支配色 58 色对齐。 |
 | **v1.9.0** | 新增固定存款（存单）总账-子账本全生命周期管理、纯前端双引擎家庭财富分享长图海报（直发微信）与矢量 A4 分页 PDF、账单无状态关联归物与已售防双计；默认支持 `8443` 零域名自签 HTTPS + App 扫码配对与 `10001` 非 Root 安全降权；合并 12 月全量升级与修复至单一 `V1.9.0` Flyway 脚本。 |
-| **v1.8.0 ~ v1.8.1** | 全新单据账本 V2（报销单 / 借出单 / 借入单）、分录幂等审计及历史单据对账安全回填。 |
+| **v1.8.0 ~ v1.8.1** | 全新单据账本 V2（报销单 / 债权单 / 债务单）、分录幂等审计及历史单据对账安全回填。 |
 | **v1.7.0 ~ v1.7.3** | 每日账户余额快照（支撑净资产趋势图）与全实体自定义图标体系。 |
 | **v1.6.0** | 新增家庭成员记账与按成员统计收支维度。 |
 | **v1.5.0** | 移除 Redis 依赖、新增 SQLite 零配置引擎与多架构 GraalVM Native Image 容器镜像。 |
