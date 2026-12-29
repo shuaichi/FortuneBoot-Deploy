@@ -183,14 +183,18 @@ services:
 
 - **好记官方 App 下载（支持 iOS & Android）**：[https://www.fortuneboot.com/archives/hao-ji-appxia-zai](https://www.fortuneboot.com/archives/hao-ji-appxia-zai)
 - **局域网 / 自签 HTTPS 配对方法**：
-  1. 若您已配置受信任的公网域名 HTTPS（如 Let's Encrypt），直接在 App 登录页填写 `https://你的域名` 即可连接。
-  2. 若您使用容器默认的**零域名自签 HTTPS（`8443` 端口）**，查看容器启动日志：
+  1. **公网受信任 HTTPS 域名**：若您已配置受信任的公网域名证书（如 Let's Encrypt），直接在 App 登录页填写 `https://你的域名` 即可连接。
+  2. **零域名自签 HTTPS（`8443` 端口）—— 方式 A（推荐 · Web 端免命令行一键扫码/复制）**：
+     - 先在电脑浏览器登录好记 Web 端（如 `https://你的IP:8443`）；
+     - 点击右上角头像下拉菜单（或进入「个人中心」）打开 **「连接手机 App」** 弹窗；
+     - 弹窗会自动填入当前服务端地址并展示 **64 位 `SHA-256(cert.der)` 证书安全指纹**、8 位视觉复核短码 `TLS-OOB-8` 以及专属配对二维码（`fortuneboot-pin://pair?url=...&fp=...&host=...&port=...`），支持一键复制或直接用好记 App 扫码配对（该接口严格受登录态保护，匿名未登录无法读取）。
+  3. **零域名自签 HTTPS（`8443` 端口）—— 方式 B（容器启动日志查看）**：
 
      ```bash
      docker logs fortuneboot | head -n 45
      ```
 
-  3. 日志顶部会直接输出 **`[TLS-PIN-AUDIT]` 64 位 `SHA-256(cert.der)` 证书指纹**、8 位视觉核对短码 `TLS-OOB-8` 以及 **终端二维码（`fortuneboot-pin://pair?fp=...`）**，使用好记 App 扫码或粘贴完整 64 位指纹即可建立防中间人劫持的加密连接。
+     日志顶部会输出 **`[TLS-PIN-AUDIT]` 64 位证书指纹**、`TLS-OOB-8` 短码及终端二维码，使用好记 App 扫码或粘贴完整 64 位指纹即可建立防中间人劫持的加密连接。
 
 ---
 
@@ -201,7 +205,7 @@ services:
 ```text
 /data
 ├── fortuneboot.db                    # SQLite 数据库主文件（以及 WAL 模式的 -wal / -shm 文件）
-├── fortuneboot/                      # FILE_BASE_DIR：账单票据图片、PDF/Office 附件与归物图片目录
+├── fortuneboot/                      # FILE_BASE_DIR：附件安全根目录（用户头像默认存数据库 sys_user_avatar BLOB；超管可在「参数设置」热切换至 attachment/avatar 磁盘子目录并一键无损迁移）
 ├── .fortuneboot-secrets.properties   # 实例首次启动自动生成的专属 JWT 密钥与 2048 位 RSA 密钥对（0600 权限）
 └── tls/                              # 零域名自签 TLS 证书目录（与附件目录严格物理隔离）
     ├── server.crt                    # ECDSA P-256 X.509 v3 SAN 公钥证书（0644）
@@ -230,6 +234,7 @@ services:
 | `TLS_ENABLED` | 网络/TLS | 是否启用容器内置零域名自签 HTTPS（接外部反代请设 `false`） | `true` |
 | `SERVER_PORT` | 网络/TLS | 容器服务监听端口（`TLS_ENABLED=false` 时建议显式设为 `8080`） | `8443` |
 | `TLS_EXTRA_SANS` | 网络/TLS | 首次生成自签证书时附加的 IP/DNS SAN 列表（如 `IP:192.168.50.2,DNS:nas.lan`） | 自动探测容器网卡 |
+| `FORTUNEBOOT_TLS_CERT_SHA256` | 网络/TLS | Web 端「连接手机 App」展示的 64 位证书 SHA-256 指纹（内置 TLS 开启时由入口脚本自动注入；外部反代使用自签证书时可手动传入） | 内置 TLS 自动注入 |
 | `SERVER_TIMEZONE` | 系统基础 | 服务端与周期记账调度时区 | `Asia/Shanghai` |
 | `DB_TYPE` | 数据库 | 存储引擎类型：`sqlite` 或 `mysql` | `sqlite` |
 | `DB_PATH` | SQLite | SQLite 数据库文件绝对路径 | `/data/fortuneboot.db` |
